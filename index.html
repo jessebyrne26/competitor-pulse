@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Competitor Pulse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,700;1,800;1,900&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#f0ede6;--black:#111010;--pink:#e8197d;--grey:#4a4845;--border:#c8c4bc;--white:#ffffff}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--cream);color:var(--black);font-family:'DM Sans',sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
+.app{max-width:860px;margin:0 auto;padding:48px 28px 80px}
+.header{margin-bottom:52px;border-bottom:2px solid var(--black);padding-bottom:32px}
+.eyebrow{font-family:'DM Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--grey);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.live-dot{width:7px;height:7px;background:var(--pink);border-radius:50%;animation:blink 2s infinite;flex-shrink:0}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+h1{font-family:'Playfair Display',serif;font-size:clamp(48px,8vw,80px);font-weight:900;line-height:.93;letter-spacing:-.02em;color:var(--black);margin-bottom:24px}
+h1 .pink{color:var(--pink)}
+.header-sub{font-size:15px;line-height:1.65;color:var(--grey);max-width:480px;font-weight:400}
+.form-section{margin-bottom:28px}
+.form-label{display:block;font-family:'DM Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--grey);margin-bottom:10px}
+.form-input{width:100%;background:var(--white);border:1.5px solid var(--border);border-radius:0;padding:13px 16px;font-family:'DM Sans',sans-serif;font-size:15px;color:var(--black);outline:none;transition:border-color .15s;-webkit-appearance:none}
+.form-input:focus{border-color:var(--black)}
+.form-input::placeholder{color:#9a9690}
+textarea.form-input{resize:vertical;min-height:76px}
+.comp-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--border);background:var(--white);padding:9px 16px;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.06em;color:var(--grey);cursor:pointer;transition:all .15s;user-select:none}
+.chip.active{background:var(--black);border-color:var(--black);color:var(--cream)}
+.run-btn{display:flex;align-items:center;justify-content:space-between;width:100%;background:var(--pink);border:none;padding:18px 24px;font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--white);cursor:pointer;transition:background .15s;margin-top:8px}
+.run-btn:hover{background:#cc1570}
+.run-btn:disabled{opacity:.5;cursor:not-allowed}
+.rule{border:none;border-top:1.5px solid var(--black);margin:36px 0}
+.loading-state{display:none;padding:80px 0;text-align:center}
+.loading-state.visible{display:block}
+.loading-wordmark{font-family:'DM Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--grey);margin-bottom:20px}
+.loading-headline{font-family:'Playfair Display',serif;font-size:38px;font-weight:900;color:var(--black);margin-bottom:14px;line-height:1.1}
+.loading-sub{font-family:'DM Mono',monospace;font-size:12px;color:var(--grey);letter-spacing:.08em}
+.loading-bar-track{width:200px;height:2px;background:var(--border);margin:28px auto 0;overflow:hidden}
+.loading-bar-fill{height:100%;background:var(--pink);width:0%}
+@keyframes bar-fill{0%{width:0%}85%{width:90%}100%{width:90%}}
+.results{display:none}
+.results.visible{display:block}
+.results-eyebrow{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--grey);margin-bottom:8px}
+.results-title{font-family:'Playfair Display',serif;font-size:clamp(32px,5vw,54px);font-weight:900;line-height:1;color:var(--black);margin-bottom:6px;letter-spacing:-.02em}
+.results-date{font-family:'DM Mono',monospace;font-size:11px;color:var(--grey)}
+.comp-block{border-top:1.5px solid var(--black)}
+.comp-block:last-of-type{border-bottom:1.5px solid var(--black)}
+.comp-header{display:flex;align-items:center;justify-content:space-between;padding:18px 0;cursor:pointer;gap:16px}
+.comp-name{font-family:'Playfair Display',serif;font-size:20px;font-weight:800;color:var(--black);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.signal-pill{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;font-weight:500}
+.sig-high{background:var(--pink);color:var(--white)}
+.sig-medium{background:var(--black);color:var(--cream)}
+.sig-low{background:var(--border);color:var(--grey)}
+.comp-toggle{font-size:22px;color:var(--grey);transition:transform .2s;flex-shrink:0;line-height:1;font-weight:300}
+.comp-block.open .comp-toggle{transform:rotate(45deg);color:var(--pink)}
+.comp-body{display:none;padding-bottom:24px}
+.comp-block.open .comp-body{display:block}
+.channel-row{display:grid;grid-template-columns:130px 1fr;gap:16px;padding:14px 0;border-top:1px solid var(--border);align-items:start}
+.ch-label{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--grey);padding-top:2px}
+.ch-text{font-size:14px;line-height:1.65;color:var(--black);font-weight:400}
+.big-read{background:var(--black);color:var(--cream);padding:36px 32px}
+.big-read-label{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--pink);margin-bottom:16px}
+.big-read-text{font-family:'Playfair Display',serif;font-size:clamp(17px,2.5vw,22px);font-weight:700;line-height:1.55;font-style:italic}
+.action-block{border-left:4px solid var(--pink);padding:24px;background:var(--white)}
+.action-label{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--pink);margin-bottom:10px}
+.action-text{font-size:15px;line-height:1.7;font-weight:400;color:var(--black)}
+.theme-banner{background:var(--pink);color:var(--white);padding:12px 20px;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;display:flex;align-items:center;gap:10px;margin-bottom:32px}
+.section-label{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--grey);margin-bottom:12px}
+.sources-block{margin-top:32px;padding:24px;background:var(--white);border:1.5px solid var(--border)}
+.sources-label{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--grey);margin-bottom:14px}
+.source-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--border);font-size:13px}
+.source-row:first-of-type{border-top:none}
+.source-comp{font-family:'DM Mono',monospace;font-size:10px;color:var(--grey);min-width:100px}
+.source-type{font-family:'DM Mono',monospace;font-size:10px;color:var(--pink);min-width:120px}
+.source-link{color:var(--black);text-decoration:none;border-bottom:1px solid var(--border);transition:border-color .15s;font-size:12px;word-break:break-all}
+.source-link:hover{border-color:var(--pink);color:var(--pink)}
+.footer-actions{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
+.ghost-btn{flex:1;border:1.5px solid var(--black);background:transparent;padding:14px 20px;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--black);cursor:pointer;transition:all .15s;text-align:center;min-width:120px}
+.ghost-btn:hover{background:var(--black);color:var(--cream)}
+.error-box{display:none;background:#fff0f4;border:1.5px solid var(--pink);padding:16px;font-family:'DM Mono',monospace;font-size:11px;color:var(--pink);margin-top:12px;line-height:1.7}
+.error-box.visible{display:block}
+@media(max-width:560px){.comp-grid{grid-template-columns:1fr}.channel-row{grid-template-columns:1fr;gap:4px}.ch-label{padding-top:0}}
+@media print{.run-btn,.ghost-btn,#formWrap,.loading-state{display:none!important}.results{display:block!important}.comp-body{display:block!important}.big-read,.theme-banner,.signal-pill,.action-block{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="eyebrow"><span class="live-dot"></span> Competitor Intelligence · Tier 2</div>
+    <h1>Don't<br>chase,<br><span class="pink">lead.</span></h1>
+    <p class="header-sub">Real-time intelligence across paid and organic channels — with verified sources, direct links, and a strategic read you can act on.</p>
+  </div>
+
+  <div id="formWrap">
+    <div class="form-section">
+      <label class="form-label">Your client</label>
+      <input type="text" class="form-input" id="clientName" placeholder="e.g. Apex Consulting">
+    </div>
+    <div class="form-section">
+      <label class="form-label">Direct competitors — up to 5</label>
+      <div class="comp-grid">
+        <input type="text" class="form-input" id="c1" placeholder="Competitor 1">
+        <input type="text" class="form-input" id="c2" placeholder="Competitor 2">
+        <input type="text" class="form-input" id="c3" placeholder="Competitor 3">
+        <input type="text" class="form-input" id="c4" placeholder="Competitor 4 (optional)">
+        <input type="text" class="form-input" id="c5" placeholder="Competitor 5 (optional)">
+      </div>
+    </div>
+    <div class="form-section">
+      <label class="form-label">Channels to monitor</label>
+      <div class="chips">
+        <div class="chip active" data-ch="LinkedIn Ads">LinkedIn Ads</div>
+        <div class="chip active" data-ch="LinkedIn Organic">LinkedIn Organic</div>
+        <div class="chip active" data-ch="Paid Search">Paid Search</div>
+        <div class="chip" data-ch="Meta Ads">Meta Ads</div>
+      </div>
+    </div>
+    <div class="form-section">
+      <label class="form-label">Client sector / context</label>
+      <input type="text" class="form-input" id="sector" placeholder="e.g. B2B professional services, Channel Islands, financial advisory...">
+    </div>
+    <div class="form-section">
+      <label class="form-label">Anything specific to watch for?</label>
+      <textarea class="form-input" id="watchFor" placeholder="e.g. Competitor X recently rebranded. Client worried about their LinkedIn presence growing fast..."></textarea>
+    </div>
+    <button class="run-btn" id="runBtn" onclick="runPulse()">Run Competitor Pulse <span>→</span></button>
+    <div class="error-box" id="errorBox"></div>
+  </div>
+
+  <div class="loading-state" id="loadingState">
+    <div class="loading-wordmark">Competitor Pulse</div>
+    <div class="loading-headline">Scanning the<br><em>landscape...</em></div>
+    <div class="loading-sub" id="loadingText">Gathering live data...</div>
+    <div class="loading-bar-track"><div class="loading-bar-fill" id="loadingBar"></div></div>
+  </div>
+
+  <div class="results" id="results"></div>
+</div>
+
+<script>
+// ── IMPORTANT: Replace with your Railway backend URL once deployed ──
+const BACKEND_URL = 'https://web-production-1cfc0.up.railway.app';
+
+document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => c.classList.toggle('active')));
+
+function activeChannels() {
+  return [...document.querySelectorAll('.chip.active')].map(c => c.dataset.ch);
+}
+
+const loadingSteps = [
+  'Scraping LinkedIn Ad Library...',
+  'Checking Google Ads Transparency...',
+  'Scanning competitor websites...',
+  'Running web intelligence search...',
+  'Synthesising findings...',
+  'Generating strategic read...'
+];
+
+function showError(msg) {
+  const el = document.getElementById('errorBox');
+  el.innerHTML = msg;
+  el.classList.add('visible');
+  document.getElementById('formWrap').style.display = 'block';
+  document.getElementById('loadingState').classList.remove('visible');
+  document.getElementById('runBtn').disabled = false;
+}
+
+async function runPulse() {
+  const client   = document.getElementById('clientName').value.trim();
+  const comps    = ['c1','c2','c3','c4','c5'].map(id => document.getElementById(id).value.trim()).filter(Boolean);
+  const channels = activeChannels();
+  const sector   = document.getElementById('sector').value.trim();
+  const watchFor = document.getElementById('watchFor').value.trim();
+
+  document.getElementById('errorBox').classList.remove('visible');
+
+  if (!client)          { showError('Please enter your client name.'); return; }
+  if (!comps.length)    { showError('Please enter at least one competitor.'); return; }
+  if (!channels.length) { showError('Please select at least one channel.'); return; }
+  if (BACKEND_URL === 'YOUR_RAILWAY_URL_HERE') {
+    showError('Backend URL not set. Deploy to Railway first, then update BACKEND_URL in index.html.');
+    return;
+  }
+
+  document.getElementById('runBtn').disabled = true;
+  document.getElementById('formWrap').style.display = 'none';
+
+  const ls = document.getElementById('loadingState');
+  ls.classList.add('visible');
+
+  const bar = document.getElementById('loadingBar');
+  bar.style.animation = 'none'; bar.offsetHeight;
+  bar.style.animation = 'bar-fill 12s ease-in-out forwards';
+
+  let step = 0;
+  const ticker = setInterval(() => {
+    document.getElementById('loadingText').textContent = loadingSteps[step % loadingSteps.length];
+    step++;
+  }, 2000);
+
+  try {
+    const res = await fetch(BACKEND_URL + '/api/audit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ client, competitors: comps, channels, sector, watchFor })
+    });
+
+    if (!res.ok) {
+      const t = await res.text();
+      clearInterval(ticker);
+      showError('Backend error ' + res.status + ': ' + t.substring(0,200));
+      return;
+    }
+
+    const parsed = await res.json();
+
+    if (parsed.error) {
+      clearInterval(ticker);
+      showError('Error: ' + parsed.error);
+      return;
+    }
+
+    clearInterval(ticker);
+    ls.classList.remove('visible');
+    document.getElementById('runBtn').disabled = false;
+    renderResults(parsed, client, comps, channels);
+
+  } catch(err) {
+    clearInterval(ticker);
+    showError('Could not reach backend: ' + err.message + '. Make sure your Railway service is running.');
+  }
+}
+
+function sigClass(l) { return l==='high'?'sig-high':l==='medium'?'sig-medium':'sig-low'; }
+function sigLabel(l) { return l==='high'?'&#x2B06; High activity':l==='medium'?'&rarr; Moderate':'&#x2B07; Low activity'; }
+
+function renderResults(data, client, comps, channels) {
+  const dateStr = new Date().toLocaleDateString('en-GB', {day:'numeric',month:'long',year:'numeric'});
+
+  const compBlocks = data.competitors.map((comp, i) => {
+    const chRows = comp.channels.map(ch =>
+      '<div class="channel-row"><div class="ch-label">' + ch.channel + '</div><div class="ch-text">' + ch.finding + '</div></div>'
+    ).join('');
+    return '<div class="comp-block" id="cb' + i + '">' +
+      '<div class="comp-header" onclick="toggleComp(' + i + ')">' +
+        '<div class="comp-name">' + comp.name +
+          '<span class="signal-pill ' + sigClass(comp.signalLevel) + '">' + sigLabel(comp.signalLevel) + '</span>' +
+        '</div><span class="comp-toggle">+</span>' +
+      '</div><div class="comp-body">' + chRows + '</div></div>';
+  }).join('');
+
+  // Sources block
+  let sourcesHtml = '';
+  if (data.sources && data.sources.length) {
+    const rows = data.sources.map(s =>
+      '<div class="source-row">' +
+        '<span class="source-comp">' + s.competitor + '</span>' +
+        '<span class="source-type">' + s.type + '</span>' +
+        '<a class="source-link" href="' + s.url + '" target="_blank" rel="noopener">' + (s.title || s.url) + ' ↗</a>' +
+      '</div>'
+    ).join('');
+    sourcesHtml = '<div class="sources-block"><div class="sources-label">Sources &amp; references</div>' + rows + '</div>';
+  }
+
+  document.getElementById('results').innerHTML =
+    '<div class="results-eyebrow">Competitor Pulse &middot; Tier 2 &middot; Live Data</div>' +
+    '<div class="results-title">' + client + '</div>' +
+    '<div class="results-date">' + dateStr + ' &middot; ' + comps.length + ' competitor' + (comps.length>1?'s':'') + ' &middot; ' + channels.join(', ') + '</div>' +
+    '<div class="rule"></div>' +
+    (data.competitiveTheme ? '<div class="theme-banner">&#x26A1; ' + data.competitiveTheme + '</div>' : '') +
+    '<div class="section-label">Competitor signals</div>' +
+    compBlocks +
+    '<div class="rule"></div>' +
+    '<div class="big-read"><div class="big-read-label">Strategic read</div><div class="big-read-text">&ldquo;' + data.strategicRead + '&rdquo;</div></div>' +
+    '<div class="action-block"><div class="action-label">One thing to do next</div><div class="action-text">' + data.recommendedAction + '</div></div>' +
+    sourcesHtml +
+    '<div class="footer-actions">' +
+      '<button class="ghost-btn" onclick="resetForm()">&larr; New audit</button>' +
+      '<button class="ghost-btn" onclick="window.print()">Export / Print</button>' +
+    '</div>';
+
+  document.getElementById('results').classList.add('visible');
+  setTimeout(() => toggleComp(0), 80);
+}
+
+function toggleComp(i) { var el = document.getElementById('cb'+i); if(el) el.classList.toggle('open'); }
+
+function resetForm() {
+  document.getElementById('results').classList.remove('visible');
+  document.getElementById('results').innerHTML = '';
+  document.getElementById('formWrap').style.display = 'block';
+  document.getElementById('errorBox').classList.remove('visible');
+  document.getElementById('runBtn').disabled = false;
+}
+</script>
+</body>
+</html>
